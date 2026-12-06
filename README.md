@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| **Live portal** (log in with a demo account) | https://order-to-cash-mis.vercel.app |
+| **Live portal** (log in with a demo account) | https://o2c.vinaysaw.me |
 | Live dashboard (Data Studio) | _link coming_ |
 | Power BI report | [`powerbi/`](powerbi/) (.pbix + PDF) |
 | Sample daily MIS email | [`docs/sample-mis-email.png`](docs/sample-mis-email.png) |
@@ -33,6 +33,7 @@ GitHub Actions (daily 06:23 IST, free)
 - **Data stays the same between runs.** Each quote's whole life (won/lost, delivery, invoices, payments) is fixed by a random generator seeded from its own date and number. Each run only reveals what has happened up to "today". So history never changes between runs, and missed days catch up automatically.
 - **The simulator only adds data.** It inserts new rows and updates only rows it created itself (`source = 'simulator'`). Rows entered through the portal or by bulk import (Phase 2) are never touched. It refuses to load an earlier date than the last load.
 - **Audit log.** A trigger records every update and delete, and every portal insert, with the user who made it.
+- **Bulk import checks before it saves.** Upload an Excel or CSV file of customers, quotes or payments. Every row is validated against the database: unknown IDs, a rep from another branch, duplicates, overpayment (counted across rows of the same file) and bad dates. A preview lists errors row by row. Only valid rows are saved, all in one transaction, and they are re-checked at save time. Each list page also exports its current filtered view to Excel or CSV.
 - **Read-only BI login.** Dashboards and the future AI agent can read only the reporting views. Writes are blocked at the database level, and queries time out after 20 seconds.
 - **The report never fails because of the AI.** If the LLM call fails or there's no key, the email falls back to rule-based bullets.
 
@@ -76,7 +77,7 @@ python simulator/simulate.py --csv out/ --as-of 2025-06-30                  # CS
 ## Roadmap
 
 - **Phase 1 (live):** data model, simulator, SQL analysis, Data Studio dashboard, automated daily MIS email.
-- **Phase 2 (live):** web portal (Next.js on Vercel) to create customers, quotes, orders, milestone invoices and payments, with validation at every step, 4 demo roles, and a database-enforced audit trail. Next: bulk Excel/CSV import and export.
+- **Phase 2 (live):** web portal (Next.js on Vercel) to create customers, quotes, orders, milestone invoices and payments, with validation at every step, 4 demo roles, and a database-enforced audit trail. Also bulk Excel/CSV import (template, row-level preview, saves only valid rows) and Excel/CSV export of every list.
 - **Phase 3 (next):** AI analyst in the portal. It turns plain-English questions into SQL on the read-only login and uses RAG over KPI definitions and SOPs to answer and build downloadable reports.
 
 - **Last:** Power BI version of the dashboard.

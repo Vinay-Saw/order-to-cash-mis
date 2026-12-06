@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ExportLinks from "@/components/ExportLinks";
 import Shell, { Flash, Pill, Source } from "@/components/Shell";
 import { query } from "@/lib/db";
 import { inr, d, STATUS_TONE } from "@/lib/format";
@@ -16,7 +17,7 @@ export default async function Orders({ searchParams }) {
     FROM v_orders
     WHERE ($1 = '' OR status = $1) AND (NOT $2 OR is_overdue_delivery = 1)
       AND ($3 = '' OR customer_name ILIKE '%' || $3 || '%' OR order_id ILIKE $3 || '%')
-    ORDER BY (source = 'portal') DESC, order_date DESC, order_id DESC LIMIT 100`, [status, overdue, q]);
+    ORDER BY (source <> 'simulator') DESC, order_date DESC, order_id DESC LIMIT 100`, [status, overdue, q]);
 
   return (
     <Shell>
@@ -31,6 +32,7 @@ export default async function Orders({ searchParams }) {
         </select>
         <label className="row" style={{ margin: 0, gap: 6 }}><input type="checkbox" name="overdue" value="1" defaultChecked={overdue} /> past promised date</label>
         <button className="ghost" type="submit">Filter</button>
+        <span className="spacer" /><ExportLinks entity="orders" searchParams={sp} />
       </form>
       <table>
         <thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Product</th><th className="num">Value</th><th>Promised</th><th>Status</th><th className="num">Billed</th><th className="num">Outstanding</th></tr></thead>

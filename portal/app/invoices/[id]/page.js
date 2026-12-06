@@ -19,7 +19,7 @@ export default async function InvoiceDetail({ params, searchParams }) {
   const payments = await query(`
     SELECT payment_id, payment_date, amount, mode, source, created_by FROM fact_payment
     WHERE invoice_id = $1 ORDER BY payment_date, payment_id`, [id]);
-  const canPay = i.source === "portal" && can(user, "billing") && Number(i.outstanding) > 0;
+  const canPay = i.source !== "simulator" && can(user, "billing") && Number(i.outstanding) > 0;
 
   return (
     <Shell>
@@ -53,7 +53,7 @@ export default async function InvoiceDetail({ params, searchParams }) {
             </form>
           ) : (
             <p className="note">
-              {i.source !== "portal" ? "This is a simulated invoice, so it's read-only. The daily simulator records its payments."
+              {i.source === "simulator" ? "This is a simulated invoice, so it's read-only. The daily simulator records its payments."
                 : Number(i.outstanding) <= 0 ? "Fully paid." : "Your role can view invoices but not record payments."}
             </p>
           )}

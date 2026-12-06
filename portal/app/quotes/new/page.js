@@ -10,7 +10,7 @@ export default async function NewQuote({ searchParams }) {
   const sp = await searchParams;
   const customers = await query(`
     SELECT c.customer_id, c.customer_name, c.branch_id, b.branch FROM dim_customer c JOIN dim_branch b USING (branch_id)
-    ORDER BY (c.source = 'portal') DESC, c.created_at DESC LIMIT 300`);
+    ORDER BY (c.source <> 'simulator') DESC, c.created_at DESC LIMIT 300`);
   const selected = sp?.customer ? customers.find((c) => c.customer_id === sp.customer) : null;
   const reps = await query(`
     SELECT r.rep_id, r.rep_name, r.branch_id, b.branch FROM dim_sales_rep r JOIN dim_branch b USING (branch_id)

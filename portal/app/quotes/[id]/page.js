@@ -18,7 +18,7 @@ export default async function QuoteDetail({ params, searchParams }) {
     LEFT JOIN fact_sales_order o ON o.quote_id = v.quote_id
     WHERE v.quote_id = $1`, [id]);
   if (!q) notFound();
-  const editable = q.source === "portal" && q.status === "Open" && can(user, "quotes");
+  const editable = q.source !== "simulator" && q.status === "Open" && can(user, "quotes");
 
   return (
     <Shell>
@@ -59,7 +59,7 @@ export default async function QuoteDetail({ params, searchParams }) {
             </>
           ) : (
             <p className="note">
-              {q.source !== "portal" ? "This is a simulated quote, so it's read-only. The daily simulator decides its outcome."
+              {q.source === "simulator" ? "This is a simulated quote, so it's read-only. The daily simulator decides its outcome."
                 : q.status !== "Open" ? `This quote is ${q.status}.` : "Your role can view quotes but not change them."}
             </p>
           )}

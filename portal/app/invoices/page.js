@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ExportLinks from "@/components/ExportLinks";
 import Shell, { Flash, Pill, Source } from "@/components/Shell";
 import { query } from "@/lib/db";
 import { inr, d, STATUS_TONE } from "@/lib/format";
@@ -15,7 +16,7 @@ export default async function Invoices({ searchParams }) {
            invoice_amount, outstanding, payment_status, ageing_bucket, days_overdue, source
     FROM v_invoices_ar
     WHERE ($1 = '' OR ageing_bucket = $1) AND ($2 = '' OR customer_name ILIKE '%' || $2 || '%' OR invoice_id ILIKE $2 || '%')
-    ORDER BY (source = 'portal') DESC, outstanding DESC, invoice_date DESC LIMIT 100`, [bucket, q]);
+    ORDER BY (source <> 'simulator') DESC, outstanding DESC, invoice_date DESC LIMIT 100`, [bucket, q]);
   const summary = await query(`
     SELECT ageing_bucket, count(*) AS n, sum(outstanding) AS amt FROM v_invoices_ar
     WHERE ageing_bucket <> 'Paid' GROUP BY 1`);
@@ -40,6 +41,7 @@ export default async function Invoices({ searchParams }) {
           <option value="">All</option>{BUCKETS.map((b) => <option key={b}>{b}</option>)}
         </select>
         <button className="ghost" type="submit">Filter</button>
+        <span className="spacer" /><ExportLinks entity="invoices" searchParams={sp} />
       </form>
       <table>
         <thead><tr><th>Invoice</th><th>Customer</th><th>Milestone</th><th>Date</th><th>Due</th><th className="num">Amount</th><th className="num">Outstanding</th><th>Ageing</th></tr></thead>

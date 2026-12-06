@@ -190,3 +190,15 @@ SELECT (SELECT d FROM asof) AS as_of_date,
        (SELECT coalesce(sum(outstanding),0) FROM v_invoices_ar)                                        AS total_receivables,
        (SELECT coalesce(sum(outstanding),0) FROM v_invoices_ar WHERE ageing_bucket = '90+')            AS overdue_90_plus,
        (SELECT count(*) FROM v_orders WHERE is_overdue_delivery = 1)                                   AS deliveries_overdue;
+
+-- The views above are dropped and rebuilt on every daily run, which removes their grants.
+-- Restore read access for the logins that exist (bi_reader: dashboards/AI agent; portal_app: the web portal).
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'bi_reader') THEN
+    GRANT SELECT ON v_quotes, v_orders, v_invoices_ar, v_payments, v_monthly_kpi, v_rep_scorecard, v_daily_mis TO bi_reader;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'portal_app') THEN
+    GRANT SELECT ON v_quotes, v_orders, v_invoices_ar, v_payments, v_monthly_kpi, v_rep_scorecard, v_daily_mis TO portal_app;
+  END IF;
+END $$;

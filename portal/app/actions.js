@@ -115,7 +115,7 @@ export async function winQuote(formData) {
     const orderId = await tx(user.email, async (c) => {
       const q = (await c.query("SELECT * FROM fact_quote WHERE quote_id = $1 FOR UPDATE", [id])).rows[0];
       if (!q) bad("Quote not found.");
-      if (q.source !== "portal") bad("Simulated quotes are read-only. Create your own quote to try the flow.");
+      if (q.source === "simulator") bad("Simulated quotes are read-only. Create your own quote to try the flow.");
       if (q.status !== "Open") bad(`This quote is already ${q.status}.`);
       await c.query(`UPDATE fact_quote SET status = 'Won', decision_date = ${TODAY_SQL}, updated_at = now() WHERE quote_id = $1`, [id]);
       const { rows } = await c.query(
@@ -140,7 +140,7 @@ export async function loseQuote(formData) {
     await tx(user.email, async (c) => {
       const q = (await c.query("SELECT source, status FROM fact_quote WHERE quote_id = $1 FOR UPDATE", [id])).rows[0];
       if (!q) bad("Quote not found.");
-      if (q.source !== "portal") bad("Simulated quotes are read-only.");
+      if (q.source === "simulator") bad("Simulated quotes are read-only.");
       if (q.status !== "Open") bad(`This quote is already ${q.status}.`);
       await c.query(`UPDATE fact_quote SET status = 'Lost', decision_date = ${TODAY_SQL}, lost_reason = $2, updated_at = now()
                      WHERE quote_id = $1`, [id, reason]);
@@ -153,7 +153,7 @@ export async function loseQuote(formData) {
 async function lockPortalOrder(c, id) {
   const o = (await c.query("SELECT * FROM fact_sales_order WHERE order_id = $1 FOR UPDATE", [id])).rows[0];
   if (!o) bad("Order not found.");
-  if (o.source !== "portal") bad("Simulated orders are read-only.");
+  if (o.source === "simulator") bad("Simulated orders are read-only.");
   return o;
 }
 
@@ -257,7 +257,7 @@ export async function recordPayment(formData) {
       await c.query("SELECT pg_advisory_xact_lock(hashtext($1))", [id]);
       const inv = (await c.query("SELECT * FROM fact_invoice WHERE invoice_id = $1", [id])).rows[0];
       if (!inv) bad("Invoice not found.");
-      if (inv.source !== "portal") bad("Payments can only be recorded against invoices raised in the portal.");
+      if (inv.source === "simulator") bad("Payments can only be recorded against invoices raised in the portal.");
       checkDate(date, { notBefore: inv.invoice_date, label: "payment date" });
       const future = (await c.query(`SELECT $1::date > ${TODAY_SQL} AS f`, [date])).rows[0].f;
       if (future) bad("The payment date can't be in the future.");

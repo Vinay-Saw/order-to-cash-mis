@@ -8,10 +8,10 @@ export const dynamic = "force-dynamic";
 export default async function Overview() {
   const k = await one("SELECT * FROM v_daily_mis");
   const portal = await one(`
-    SELECT (SELECT count(*) FROM fact_quote WHERE source='portal') AS quotes,
-           (SELECT count(*) FROM fact_sales_order WHERE source='portal') AS orders,
-           (SELECT count(*) FROM fact_invoice WHERE source='portal') AS invoices,
-           (SELECT coalesce(sum(amount),0) FROM fact_payment WHERE source='portal') AS collected`);
+    SELECT (SELECT count(*) FROM fact_quote WHERE source<>'simulator') AS quotes,
+           (SELECT count(*) FROM fact_sales_order WHERE source<>'simulator') AS orders,
+           (SELECT count(*) FROM fact_invoice WHERE source<>'simulator') AS invoices,
+           (SELECT coalesce(sum(amount),0) FROM fact_payment WHERE source<>'simulator') AS collected`);
   const recent = await query(`
     SELECT changed_at, changed_by, table_name, record_id, action,
            coalesce(new_row->>'status', new_row->>'milestone', '') AS detail

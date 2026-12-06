@@ -23,7 +23,7 @@ export default async function OrderDetail({ params, searchParams }) {
     FROM v_invoices_ar WHERE order_id = $1
     ORDER BY array_position(ARRAY['Advance','Supply','Installation'], milestone)`, [id]);
   const has = (m) => invoices.some((i) => i.milestone === m);
-  const portal = o.source === "portal";
+  const portal = o.source !== "simulator";
   const ops = portal && can(user, "operations");
   const bill = portal && can(user, "billing");
   const stage = o.status === "Cancelled" ? -1 : o.status === "Booked" ? 1 : o.status === "Delivered" ? 2 : 3;

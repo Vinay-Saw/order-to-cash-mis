@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ExportLinks from "@/components/ExportLinks";
 import Shell, { Flash, Pill, Source } from "@/components/Shell";
 import { query } from "@/lib/db";
 import { inr, d, STATUS_TONE } from "@/lib/format";
@@ -13,9 +14,9 @@ export default async function Quotes({ searchParams }) {
   const rows = await query(`
     SELECT quote_id, quote_date, customer_name, branch, rep_name, product_name, qty, discount_pct, quote_value, status, source
     FROM v_quotes
-    WHERE ($1 = '' OR status = $1) AND (NOT $2 OR source = 'portal')
+    WHERE ($1 = '' OR status = $1) AND (NOT $2 OR source <> 'simulator')
       AND ($3 = '' OR customer_name ILIKE '%' || $3 || '%' OR quote_id ILIKE $3 || '%')
-    ORDER BY (source = 'portal') DESC, quote_date DESC, quote_id DESC
+    ORDER BY (source <> 'simulator') DESC, quote_date DESC, quote_id DESC
     LIMIT 100`, [status, mine, q]);
 
   return (
@@ -33,6 +34,7 @@ export default async function Quotes({ searchParams }) {
           <option value="">All sources</option><option value="portal">Created in portal</option>
         </select>
         <button className="ghost" type="submit">Filter</button>
+        <span className="spacer" /><ExportLinks entity="quotes" searchParams={sp} />
       </form>
       <table>
         <thead><tr><th>Quote</th><th>Date</th><th>Customer</th><th>Branch / rep</th><th>Product</th><th className="num">Disc.</th><th className="num">Value</th><th>Status</th></tr></thead>

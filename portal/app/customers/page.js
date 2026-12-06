@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ExportLinks from "@/components/ExportLinks";
 import Shell, { Flash, Source } from "@/components/Shell";
 import { query } from "@/lib/db";
 import { can, getUser } from "@/lib/auth";
@@ -18,7 +19,7 @@ export default async function Customers({ searchParams }) {
            (SELECT count(*) FROM fact_quote q WHERE q.customer_id = c.customer_id) AS quotes
     FROM dim_customer c JOIN dim_branch b USING (branch_id)
     WHERE ($1 = '' OR c.customer_name ILIKE '%' || $1 || '%' OR c.customer_id ILIKE $1 || '%')
-    ORDER BY (c.source = 'portal') DESC, c.created_at DESC, c.customer_id DESC
+    ORDER BY (c.source <> 'simulator') DESC, c.created_at DESC, c.customer_id DESC
     LIMIT 50`, [q]);
 
   return (
@@ -50,6 +51,7 @@ export default async function Customers({ searchParams }) {
       <form className="row" style={{ marginBottom: 12 }}>
         <input name="q" defaultValue={q} placeholder="Search name or ID" style={{ width: 280 }} />
         <button className="ghost" type="submit">Search</button>
+        <span className="spacer" /><ExportLinks entity="customers" searchParams={sp} />
       </form>
       <table>
         <thead><tr><th>ID</th><th>Customer</th><th>Segment</th><th>Branch</th><th className="num">Credit days</th><th className="num">Quotes</th><th>Since</th><th></th></tr></thead>

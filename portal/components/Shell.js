@@ -14,6 +14,7 @@ export default async function Shell({ children }) {
         <Link href="/quotes">Quotes</Link>
         <Link href="/orders">Sales orders</Link>
         <Link href="/invoices">Invoices &amp; receipts</Link>
+        <Link href="/import">Bulk import</Link>
         <Link href="/audit">Audit log</Link>
         <div className="sep" />
         {can(user, "quotes") && <Link href="/quotes/new">+ New quote</Link>}
@@ -40,5 +41,5 @@ export function Pill({ children, tone }) {
 }
 
 export function Source({ source }) {
-  return source === "portal" ? <span className="tag">portal</span> : null;
+  return source && source !== "simulator" ? <span className="tag">{source}</span> : null;
 }
