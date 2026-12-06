@@ -1,0 +1,59 @@
+name: Daily O2C refresh + MIS email
+
+on:
+  schedule:
+    - cron: "53 0 * * *"      # 06:23 IST every day (GitHub cron is UTC)
+  workflow_dispatch:           # "Run workflow" button for manual runs / first load
+    inputs:
+      send_email:
+        description: "Send the MIS email on this run"
+        type: boolean
+        default: true
+
+concurrency:
+  group: o2c-daily
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Simulate business activity up to yesterday (IST) and load Neon
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          AS_OF=$(TZ=Asia/Kolkata date -d yesterday +%F)
+          python simulator/simulate.py --as-of "$AS_OF"
+
+      - name: Build and send the daily MIS email
+        if: ${{ github.event_name == 'schedule' || inputs.send_email }}
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          MIS_TO: ${{ secrets.MIS_TO }}
+        run: python mis/mis_report.py
+
+      - name: Save a copy of the report as a build artifact
+        if: always()
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python mis/mis_report.py --preview mis_report.html || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mis-report
+          path: mis_report.html
+          retention-days: 14
