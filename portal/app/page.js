@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Shell, { Pill } from "@/components/Shell";
+import Shell, { Pill, Kpi, PageHead } from "@/components/Shell";
 import { query, one } from "@/lib/db";
 import { inr, d, dt, STATUS_TONE } from "@/lib/format";
 
@@ -19,15 +19,14 @@ export default async function Overview() {
 
   return (
     <Shell>
-      <h1>Overview</h1>
-      <p className="sub">Live from Postgres · simulated business data as of {d(k.as_of_date)}, plus everything created here.</p>
+      <PageHead title="Overview" sub={`Live from Postgres · simulated business data as of ${d(k.as_of_date)}, plus everything created here`} />
 
       <div className="tiles">
-        <div className="tile"><div className="k">Open pipeline</div><div className="v">{inr(k.open_pipeline)}</div><div className="s">quotes awaiting decision</div></div>
-        <div className="tile"><div className="k">Bookings this month</div><div className="v">{inr(k.booked_mtd)}</div></div>
-        <div className="tile"><div className="k">Collections this month</div><div className="v">{inr(k.collected_mtd)}</div></div>
-        <div className="tile"><div className="k">Receivables</div><div className="v">{inr(k.total_receivables)}</div><div className="s">90+ overdue: {inr(k.overdue_90_plus)}</div></div>
-        <div className="tile"><div className="k">Deliveries past due</div><div className="v">{k.deliveries_overdue}</div></div>
+        <Kpi icon="quoted-value" label="Open Pipeline" value={inr(k.open_pipeline)} sub="quotes awaiting decision" />
+        <Kpi icon="orders" label="Bookings This Month" value={inr(k.booked_mtd)} />
+        <Kpi icon="outstanding" label="Collections This Month" value={inr(k.collected_mtd)} teal />
+        <Kpi icon="invoices" label="Receivables" value={inr(k.total_receivables)} sub={`90+ overdue: ${inr(k.overdue_90_plus)}`} />
+        <Kpi icon="late-delivery" label="Deliveries Past Due" value={k.deliveries_overdue} />
       </div>
 
       <h2>Try the full flow</h2>
@@ -44,10 +43,10 @@ export default async function Overview() {
 
       <h2>Portal activity</h2>
       <div className="tiles">
-        <div className="tile"><div className="k">Quotes created here</div><div className="v">{portal.quotes}</div></div>
-        <div className="tile"><div className="k">Orders booked here</div><div className="v">{portal.orders}</div></div>
-        <div className="tile"><div className="k">Invoices raised here</div><div className="v">{portal.invoices}</div></div>
-        <div className="tile"><div className="k">Collected here</div><div className="v">{inr(portal.collected)}</div></div>
+        <Kpi icon="quotes" label="Quotes Created Here" value={portal.quotes} />
+        <Kpi icon="won-value" label="Orders Booked Here" value={portal.orders} />
+        <Kpi icon="invoices" label="Invoices Raised Here" value={portal.invoices} />
+        <Kpi icon="outstanding" label="Collected Here" value={inr(portal.collected)} teal />
       </div>
 
       <h2>Latest changes by people</h2>

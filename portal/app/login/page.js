@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { login } from "@/app/actions";
 import { getUser } from "@/lib/auth";
+import { Brand, Footer } from "@/components/Shell";
 
 export const metadata = { title: "Log in — Ascend Lifts O2C portal" };
 
@@ -9,8 +10,10 @@ export default async function LoginPage({ searchParams }) {
   const sp = await searchParams;
   return (
     <div className="login-wrap">
+      <header className="topbar"><div className="topbar-inner"><Brand /></div></header>
+      <div className="login-center">
       <div className="card login">
-        <h1>Ascend Lifts · O2C portal</h1>
+        <h1 style={{ fontSize: 28 }}>Log in</h1>
         <p className="sub">Quotes → sales orders → milestone invoices → payments, on a live Postgres database.
           Every record you create shows up in the dashboards on the next refresh.</p>
         {sp?.error && <div className="flash error">{sp.error}</div>}
@@ -30,6 +33,8 @@ export default async function LoginPage({ searchParams }) {
         </div>
         <p className="note" style={{ marginTop: 14 }}>Portfolio project by Vinay Kumar Saw. The company and all data are fictional.</p>
       </div>
+      </div>
+      <Footer />
     </div>
   );
 }

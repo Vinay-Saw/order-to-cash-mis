@@ -1,7 +1,7 @@
 import Link from "next/link";
 import ExportLinks from "@/components/ExportLinks";
-import Shell, { Flash, Pill, Source } from "@/components/Shell";
-import { query } from "@/lib/db";
+import Shell, { Flash, Pill, Source, Kpi, PageHead } from "@/components/Shell";
+import { query, one } from "@/lib/db";
 import { inr, d, STATUS_TONE } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -21,17 +21,24 @@ export default async function Invoices({ searchParams }) {
     SELECT ageing_bucket, count(*) AS n, sum(outstanding) AS amt FROM v_invoices_ar
     WHERE ageing_bucket <> 'Paid' GROUP BY 1`);
   const s = Object.fromEntries(summary.map((r) => [r.ageing_bucket, r]));
+  const k = await one(`SELECT sum(outstanding) AS outstanding, sum(outstanding) FILTER (WHERE ageing_bucket = '90+') AS over90,
+    round(avg(days_to_collect)) AS days, count(*) AS invoices FROM v_invoices_ar`);
 
   return (
     <Shell>
-      <h1>Invoices &amp; receipts</h1>
-      <p className="sub">Receivables by ageing (as of the last data load). Biggest balances first.</p>
+      <PageHead title="Invoices & Receipts" sub="Outstanding balances, ageing and collection priorities · biggest balances first" />
       <Flash searchParams={sp} />
-      <div className="tiles" style={{ marginBottom: 16 }}>
+      <div className="tiles" style={{ marginBottom: 14 }}>
+        <Kpi icon="outstanding" label="Outstanding" value={inr(k.outstanding)} />
+        <Kpi icon="alert" label="Overdue 90+" value={inr(k.over90)} />
+        <Kpi icon="days" label="Avg Days to Collect" value={k.days} teal />
+        <Kpi icon="invoices" label="Invoices" value={Number(k.invoices).toLocaleString("en-IN")} />
+      </div>
+      <div className="row" style={{ marginBottom: 14, gap: 8 }}>
+        <span className="note" style={{ fontWeight: 600 }}>Ageing:</span>
         {BUCKETS.slice(0, 5).map((b) => (
-          <Link key={b} href={`/invoices?bucket=${encodeURIComponent(b)}`} className="tile" style={{ textDecoration: "none" }}>
-            <div className="k">{b === "Not due" ? "Not yet due" : `${b} days overdue`}</div>
-            <div className="v">{inr(s[b]?.amt)}</div><div className="s">{s[b]?.n || 0} invoices</div>
+          <Link key={b} href={`/invoices?bucket=${encodeURIComponent(b)}`} className={`btn ${bucket === b ? "" : "ghost"}`} style={{ padding: "5px 12px", fontSize: 13 }}>
+            {b === "Not due" ? "Not due" : `${b} days`} · {inr(s[b]?.amt)} ({s[b]?.n || 0})
           </Link>
         ))}
       </div>
