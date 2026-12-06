@@ -6,7 +6,8 @@
 
 | | |
 |---|---|
-| Live dashboard (Looker Studio) | _link_ |
+| **Live portal** (log in with a demo account) | https://order-to-cash-mis.vercel.app |
+| Live dashboard (Data Studio) | _link coming_ |
 | Power BI report | [`powerbi/`](powerbi/) (.pbix + PDF) |
 | Sample daily MIS email | [`docs/sample-mis-email.png`](docs/sample-mis-email.png) |
 | Walkthrough video (2 min) | _link_ |
@@ -74,9 +75,11 @@ python simulator/simulate.py --csv out/ --as-of 2025-06-30                  # CS
 
 ## Roadmap
 
-- **Phase 1 (this repo):** data model, simulator, SQL analysis, Looker Studio + Power BI, automated daily MIS email.
-- **Phase 2:** web portal (Next.js + Neon Auth) to create quotes, orders, invoices and payments, plus bulk Excel/CSV import and export with validation.
-- **Phase 3:** AI analyst in the portal. It turns plain-English questions into SQL on the read-only login and uses RAG over KPI definitions and SOPs to answer and build downloadable reports.
+- **Phase 1 (live):** data model, simulator, SQL analysis, Data Studio dashboard, automated daily MIS email.
+- **Phase 2 (live):** web portal (Next.js on Vercel) to create customers, quotes, orders, milestone invoices and payments, with validation at every step, 4 demo roles, and a database-enforced audit trail. Next: bulk Excel/CSV import and export.
+- **Phase 3 (next):** AI analyst in the portal. It turns plain-English questions into SQL on the read-only login and uses RAG over KPI definitions and SOPs to answer and build downloadable reports.
+
+- **Last:** Power BI version of the dashboard.
 
 ---
 Built by **Vinay Kumar Saw** · [vinaysaw.me](https://vinaysaw.me) · BS Data Science, IIT Madras
