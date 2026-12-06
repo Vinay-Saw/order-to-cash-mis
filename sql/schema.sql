@@ -149,7 +149,10 @@ CREATE TABLE IF NOT EXISTS audit_log (
 -- Who made a change: the app sets  SET LOCAL app.actor = '<login>'  in each transaction.
 -- The simulator's own inserts are not logged (they are already described by source/created_at);
 -- its status updates are, and so is everything done through the portal.
-CREATE OR REPLACE FUNCTION audit_row() RETURNS trigger LANGUAGE plpgsql AS $$
+-- SECURITY DEFINER: app logins (e.g. portal_app) can write audit rows only through this trigger,
+-- never directly, so the audit trail can't be forged.
+CREATE OR REPLACE FUNCTION audit_row() RETURNS trigger LANGUAGE plpgsql
+SECURITY DEFINER SET search_path = public AS $$
 DECLARE
     actor text := coalesce(nullif(current_setting('app.actor', true), ''), current_user);
     rec   jsonb := CASE WHEN TG_OP = 'DELETE' THEN to_jsonb(OLD) ELSE to_jsonb(NEW) END;
