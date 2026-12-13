@@ -4,6 +4,7 @@ import { useId, useMemo, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { createQuote } from "@/app/actions";
 import { inr, inrExact } from "@/lib/format";
+import { searchCustomers } from "@/lib/search";
 
 const MAX_SHOWN = 50;
 
@@ -24,15 +25,10 @@ function CustomerPicker({ customers, value, onChange, invalid }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
 
-  const matches = useMemo(() => {
-    const q = text.trim().toLowerCase();
-    if (!q || (selected && text === label(selected))) return customers.slice(0, MAX_SHOWN);
-    const words = q.split(/\s+/);
-    return customers.filter((c) => {
-      const hay = `${c.customer_name} ${c.customer_id} ${c.branch}`.toLowerCase();
-      return words.every((w) => hay.includes(w));
-    }).slice(0, MAX_SHOWN);
-  }, [text, customers, selected]);
+  const browsing = !text.trim() || (selected && text === label(selected));
+  const { shown: matches, total } = useMemo(
+    () => searchCustomers(customers, browsing ? "" : text, MAX_SHOWN),
+    [text, customers, browsing]);
 
   const choose = (c) => {
     onChange(c);
@@ -79,10 +75,16 @@ function CustomerPicker({ customers, value, onChange, invalid }) {
               {c.customer_name}<small>{c.customer_id} · {c.branch}</small>
             </li>
           ))}
+          {!browsing && total > matches.length && (
+            <li className="empty more" role="presentation">{(total - matches.length).toLocaleString("en-IN")} more. Keep typing to narrow the list.</li>
+          )}
         </ul>
       )}
-      <span id="customer-hint" className="note">
-        {selected ? `Branch: ${selected.branch}. Only that branch's sales reps are listed.` : `${customers.length.toLocaleString("en-IN")} customers. Start typing to narrow the list.`}
+      <span id="customer-hint" className="note" aria-live="polite">
+        {selected ? `Branch: ${selected.branch}. Only that branch's sales reps are listed.`
+          : browsing ? `${customers.length.toLocaleString("en-IN")} customers. Start typing to narrow the list.`
+          : total > matches.length ? `Showing the best ${matches.length} of ${total.toLocaleString("en-IN")} matches. Type more of the name, or the customer ID, to narrow the list.`
+          : `${total.toLocaleString("en-IN")} ${total === 1 ? "match" : "matches"}.`}
       </span>
     </div>
   );

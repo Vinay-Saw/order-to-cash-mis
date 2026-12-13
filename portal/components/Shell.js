@@ -13,6 +13,24 @@ export function Brand({ subtitle = "ORDER-TO-CASH PORTAL" }) {
   );
 }
 
+/**
+ * The Looker Studio report link from NEXT_PUBLIC_DASHBOARD_URL, made account-independent:
+ * a link copied from the browser carries the author's Google account slot (/u/6/), which opens the wrong account,
+ * or fails, for anyone signed in to fewer Google accounts. The plain /reporting/<id> form works for everyone.
+ */
+export function dashboardUrl(raw = process.env.NEXT_PUBLIC_DASHBOARD_URL) {
+  if (!raw) return null;
+  try {
+    const u = new URL(raw);
+    if (u.hostname === "datastudio.google.com") u.hostname = "lookerstudio.google.com";
+    u.pathname = u.pathname.replace(/^\/u\/\d+(?=\/)/, "");
+    u.searchParams.delete("authuser");
+    return u.toString();
+  } catch {
+    return raw;
+  }
+}
+
 export function Footer() {
   return (
     <footer className="footer">
@@ -36,9 +54,11 @@ export default async function Shell({ children }) {
       <div className="subbar">
         <div className="subbar-inner">
           {can(user, "quotes") && <Link className="btn" href="/quotes/new">+ New quote</Link>}
-          <a className="btn ghost" href={process.env.NEXT_PUBLIC_DASHBOARD_URL || "#"} target="_blank" rel="noreferrer">
-            Open Looker Studio report <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span>
-          </a>
+          {dashboardUrl() && (
+            <a className="btn ghost" href={dashboardUrl()} target="_blank" rel="noreferrer">
+              Open Looker Studio report <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          )}
           <span className="spacer" />
           <span className="hide-sm">Logged in as {user.email} · live Postgres · all data is synthetic</span>
         </div>

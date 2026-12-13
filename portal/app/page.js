@@ -2,12 +2,73 @@ import Link from "next/link";
 import Shell, { Pill, Kpi, PageHead } from "@/components/Shell";
 import { TableWrap } from "@/components/Table";
 import { query, one } from "@/lib/db";
+import { getUser, can } from "@/lib/auth";
 import { describeChange, recordHref } from "@/lib/audit";
 import { inr, d, dt, STATUS_TONE } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
+/** A real quote → order → invoice chain to browse, preferring records people created in the portal. */
+async function exampleChain() {
+  return one(`
+    SELECT i.invoice_id, i.order_id, so.quote_id
+    FROM fact_invoice i JOIN fact_sales_order so USING (order_id)
+    ORDER BY (i.source <> 'simulator') DESC, i.created_at DESC LIMIT 1`);
+}
+
+/** The "Try the full flow" steps, limited to what this role can actually do. */
+function Walkthrough({ user, ex }) {
+  const sales = can(user, "quotes"), ops = can(user, "operations"), bill = can(user, "billing");
+  const browse = ex && (
+    <>Open quote <Link href={`/quotes/${ex.quote_id}`}>{ex.quote_id}</Link>, its sales
+      order <Link href={`/orders/${ex.order_id}`}>{ex.order_id}</Link> and
+      invoice <Link href={`/invoices/${ex.invoice_id}`}>{ex.invoice_id}</Link> to see each stage.</>
+  );
+
+  if (!sales && !ops && !bill) {
+    return (
+      <div className="card">
+        <p style={{ marginTop: 0 }}>You&apos;re logged in as <b>Viewer</b>, which is read-only. Follow one order from start to finish:</p>
+        <ol style={{ margin: 0, paddingLeft: 18, lineHeight: 1.9 }}>
+          {browse ? <li>{browse}</li> : <li>Browse <Link href="/quotes">quotes</Link>, <Link href="/orders">sales orders</Link> and <Link href="/invoices">invoices</Link>.</li>}
+          <li>On the order, see which milestone invoices are raised and what unlocks the next one.</li>
+          <li>On the invoice, see the payments received and the balance left.</li>
+          <li>Check the <Link href="/audit">audit log</Link>: every change is stamped with who made it.</li>
+        </ol>
+        <p className="note" style={{ marginBottom: 0 }}>To create quotes, orders or payments yourself, log out and pick the Sales, Accounts or Admin demo login.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="card">
+      <ol style={{ margin: 0, paddingLeft: 18, lineHeight: 1.9 }}>
+        {sales ? (
+          <>
+            <li><Link href="/customers">Add a customer</Link> (or pick an existing one) and <Link href="/quotes/new">raise a quote</Link>. The price comes from the current list price.</li>
+            <li>On the quote, mark it <b>Won</b>. A sales order is booked with a promised delivery date.</li>
+          </>
+        ) : (
+          <li>Open a <Link href="/orders?status=Booked">booked sales order</Link>. Quotes are raised by the Sales role.</li>
+        )}
+        {ops || bill ? (
+          <>
+            <li>On the order, raise the <b>20% advance</b> invoice, then mark it <b>delivered</b> → raise <b>70% supply</b>, then <b>handed over</b> → raise <b>10% installation</b>.</li>
+            <li>On each invoice, <b>record payments</b> (partial payments allowed, overpayment blocked).</li>
+          </>
+        ) : (
+          <li>Deliveries, invoices and payments are handled by the Accounts role. {browse || <>Browse <Link href="/orders">orders</Link> and <Link href="/invoices">invoices</Link> to see them.</>}</li>
+        )}
+        <li>Check the <Link href="/audit">audit log</Link>: every change is stamped with who made it.</li>
+      </ol>
+      <p className="note" style={{ marginBottom: 0 }}>Simulated records (about 26,000 rows created by the daily simulator) are read-only here. The database itself enforces this.</p>
+    </div>
+  );
+}
+
 export default async function Overview() {
+  const user = await getUser();
+  const ex = await exampleChain();
   const k = await one("SELECT * FROM v_daily_mis");
   const portal = await one(`
     SELECT (SELECT count(*) FROM fact_quote WHERE source<>'simulator') AS quotes,
@@ -32,16 +93,7 @@ export default async function Overview() {
       </div>
 
       <h2>Try the full flow</h2>
-      <div className="card">
-        <ol style={{ margin: 0, paddingLeft: 18, lineHeight: 1.9 }}>
-          <li><Link href="/customers">Add a customer</Link> (or pick an existing one) and <Link href="/quotes/new">raise a quote</Link>. The price comes from the current list price.</li>
-          <li>On the quote, mark it <b>Won</b>. A sales order is booked with a promised delivery date.</li>
-          <li>On the order, raise the <b>20% advance</b> invoice, then mark it <b>delivered</b> → raise <b>70% supply</b>, then <b>handed over</b> → raise <b>10% installation</b>.</li>
-          <li>On each invoice, <b>record payments</b> (partial payments allowed, overpayment blocked).</li>
-          <li>Check the <Link href="/audit">audit log</Link>: every change is stamped with who made it.</li>
-        </ol>
-        <p className="note" style={{ marginBottom: 0 }}>Simulated records (about 26,000 rows created by the daily simulator) are read-only here. The database itself enforces this.</p>
-      </div>
+      <Walkthrough user={user} ex={ex} />
 
       <h2>Portal activity</h2>
       <div className="tiles">
