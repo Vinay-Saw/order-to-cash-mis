@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import Shell, { Flash, Pill, Source } from "@/components/Shell";
 import { one, query } from "@/lib/db";
 import { can, getUser } from "@/lib/auth";
-import { recordPayment } from "@/app/actions";
+import { TableWrap } from "@/components/Table";
+import PaymentForm from "./PaymentForm";
 import { inrExact, d, dt, STATUS_TONE } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -44,13 +45,8 @@ export default async function InvoiceDetail({ params, searchParams }) {
         <div className="card">
           <h2 style={{ marginTop: 0 }}>Record a payment</h2>
           {canPay ? (
-            <form action={recordPayment} className="form-grid">
-              <input type="hidden" name="invoice_id" value={i.invoice_id} />
-              <div className="field"><label>Amount (₹)</label><input name="amount" type="number" step="0.01" min="0.01" max={i.outstanding} defaultValue={i.outstanding} required /></div>
-              <div className="field"><label>Date received</label><input name="payment_date" type="date" defaultValue={i.today} min={i.invoice_date} max={i.today} required /></div>
-              <div className="field"><label>Mode</label><select name="mode" defaultValue="NEFT/RTGS">{["NEFT/RTGS", "Cheque", "UPI"].map((m) => <option key={m}>{m}</option>)}</select></div>
-              <div className="field" style={{ justifyContent: "flex-end" }}><button type="submit">Record payment</button></div>
-            </form>
+            <PaymentForm invoiceId={i.invoice_id} outstanding={i.outstanding} today={i.today} minDate={i.invoice_date}
+              errorField={sp?.error ? sp?.field : undefined} />
           ) : (
             <p className="note">
               {i.source === "simulator" ? "This is a simulated invoice, so it's read-only. The daily simulator records its payments."
@@ -62,6 +58,7 @@ export default async function InvoiceDetail({ params, searchParams }) {
       </div>
       <h2>Payments received</h2>
       {payments.length === 0 ? <p className="note">None yet.</p> : (
+        <TableWrap label="Payments received for this invoice">
         <table>
           <thead><tr><th>Payment</th><th>Date</th><th>Mode</th><th className="num">Amount</th><th>Recorded by</th></tr></thead>
           <tbody>{payments.map((p) => (
@@ -69,6 +66,7 @@ export default async function InvoiceDetail({ params, searchParams }) {
               <td className="num">{inrExact(p.amount)}</td><td>{p.created_by}</td></tr>
           ))}</tbody>
         </table>
+        </TableWrap>
       )}
     </Shell>
   );

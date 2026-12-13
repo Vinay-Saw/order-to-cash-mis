@@ -1,6 +1,8 @@
 import Link from "next/link";
 import Shell, { Pill, Kpi, PageHead } from "@/components/Shell";
+import { TableWrap } from "@/components/Table";
 import { query, one } from "@/lib/db";
+import { describeChange, recordHref } from "@/lib/audit";
 import { inr, d, dt, STATUS_TONE } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +28,7 @@ export default async function Overview() {
         <Kpi icon="orders" label="Bookings This Month" value={inr(k.booked_mtd)} />
         <Kpi icon="outstanding" label="Collections This Month" value={inr(k.collected_mtd)} teal />
         <Kpi icon="invoices" label="Receivables" value={inr(k.total_receivables)} sub={`90+ overdue: ${inr(k.overdue_90_plus)}`} />
-        <Kpi icon="late-delivery" label="Deliveries Past Due" value={k.deliveries_overdue} />
+        <Link href="/orders?overdue=1" className="tile-link"><Kpi icon="late-delivery" label="Deliveries Past Due" value={k.deliveries_overdue} sub="see the list" /></Link>
       </div>
 
       <h2>Try the full flow</h2>
@@ -51,19 +53,21 @@ export default async function Overview() {
 
       <h2>Latest changes by people</h2>
       {recent.length === 0 ? <p className="note">Nothing yet. Be the first.</p> : (
+        <TableWrap label="Latest changes by people">
         <table>
           <thead><tr><th>When</th><th>Who</th><th>What</th><th>Record</th></tr></thead>
           <tbody>
             {recent.map((r, i) => (
               <tr key={i}>
                 <td>{dt(r.changed_at)}</td><td>{r.changed_by}</td>
-                <td>{r.action.toLowerCase()} {r.table_name.replace("fact_", "").replace("dim_", "").replace("_", " ")}
+                <td>{describeChange(r.table_name, r.action)}
                   {r.detail && <> · <Pill tone={STATUS_TONE[r.detail]}>{r.detail}</Pill></>}</td>
-                <td>{r.record_id}</td>
+                <td>{recordHref(r.table_name, r.record_id) ? <Link href={recordHref(r.table_name, r.record_id)}>{r.record_id}</Link> : r.record_id}</td>
               </tr>
             ))}
           </tbody>
         </table>
+        </TableWrap>
       )}
     </Shell>
   );

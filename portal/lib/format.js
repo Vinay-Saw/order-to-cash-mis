@@ -3,8 +3,8 @@ const inrFull = new Intl.NumberFormat("en-IN", { style: "currency", currency: "I
 
 export function inr(v) {
   const n = Number(v || 0);
-  if (Math.abs(n) >= 1e7) return `₹${(n / 1e7).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Cr`;
-  if (Math.abs(n) >= 1e5) return `₹${(n / 1e5).toFixed(1)} L`;
+  if (Math.abs(n) >= 1e7) return `₹${(n / 1e7).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\u00a0Cr`; // non-breaking space keeps "Cr" with the number
+  if (Math.abs(n) >= 1e5) return `₹${(n / 1e5).toFixed(1)}\u00a0L`;
   return inrFull.format(n);
 }
 
