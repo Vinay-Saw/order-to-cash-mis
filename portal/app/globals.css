@@ -64,7 +64,11 @@ a:hover { text-decoration: underline; }
   .userbox form { margin-left: auto; }
   .userbox button { min-height: 44px; padding: 8px 14px; font-size: 13px; }
 }
-@media (max-width: 480px) { .brand b { font-size: 18px; } .brand img { width: 32px; height: 28px; } }
+@media (max-width: 480px) { .brand b { font-size: 18px; } .brand img { width: 32px; height: 28px; } .topbar-inner { gap: 10px; } }
+/* Very narrow phones: the menu button names the page in as much room as is left, never pushing the page wider. */
+.menu-toggle { min-width: 0; }
+.menu-toggle .current { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 360px) { .brand b { font-size: 16px; } .brand { gap: 8px; } .menu-toggle { padding: 8px 10px; } }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 .subbar { background: #fff; border-bottom: 1px solid var(--line); }
 .subbar-inner { display: flex; gap: 10px; align-items: center; padding: 8px 28px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
@@ -73,7 +77,8 @@ a:hover { text-decoration: underline; }
 .hide-lg { display: none; }
 @media (max-width: 700px) { .hide-lg { display: inline; } .hide-sm { display: none; } .subbar-inner { padding: 8px 16px; } }
 
-main { padding: 26px 28px 30px; max-width: 1440px; margin: 0 auto; width: 100%; }
+main { padding: 26px 28px 30px; max-width: 1440px; margin: 0 auto; width: 100%; min-width: 0; overflow-wrap: break-word; }
+h1 { overflow-wrap: anywhere; }
 .footer { width: 100%; max-width: 1440px; margin: 0 auto; padding: 0 28px 28px; display: flex; justify-content: space-between; color: var(--muted); font-size: 12.5px; }
 
 /* ---------- page titles ---------- */
@@ -87,7 +92,7 @@ h2 { font-size: 20px; margin: 28px 0 12px; color: var(--navy); font-weight: 700;
 .spacer { flex: 1; }
 
 /* ---------- KPI cards (icon tile + label + value, like the dashboard) ---------- */
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 16px; }
 .tile { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow);
   display: flex; align-items: center; gap: 16px; }
 .tile img { width: 56px; height: 56px; flex: none; }
@@ -100,14 +105,14 @@ a.tile-link:hover .tile { border-color: var(--accent); }
 .tile.teal .v { color: var(--accent); }
 
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; box-shadow: var(--shadow); }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-@media (max-width: 1000px) { .grid2 { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .card { padding: 16px; } }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.grid2 > * { min-width: 0; }
+@media (max-width: 1000px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 700px) {
   main { padding: 18px 16px 24px; }
   .footer { padding: 0 16px 20px; flex-direction: column; gap: 4px; }
   h1 { font-size: 26px; }
-  .dl { grid-template-columns: 1fr; gap: 2px; }
-  .dl dd { margin-bottom: 8px; }
 }
 
 /* ---------- tables (dashboard style: light header, zebra rows) ---------- */
@@ -130,9 +135,14 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .pager .btn { padding: 6px 12px; font-size: 13px; }
 .btn.disabled { opacity: .45; pointer-events: none; }
 
-.dl { display: grid; grid-template-columns: 170px 1fr; gap: 8px 12px; margin: 0; }
+.dl { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 8px 12px; margin: 0; }
 .dl dt { color: var(--muted); }
-.dl dd { margin: 0; font-weight: 600; color: var(--navy); }
+.dl dd { margin: 0; font-weight: 600; color: var(--navy); overflow-wrap: anywhere; }
+/* Phones: labels above values (this must come after the base rule above, or it never applies). */
+@media (max-width: 700px) {
+  .dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .dl dd { margin-bottom: 8px; }
+}
 
 .pill { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .pill.green { background: var(--green-soft); color: var(--green); }
@@ -144,11 +154,11 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 
 /* ---------- forms & buttons ---------- */
 form.inline { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+label, .label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
 input, select { font: inherit; padding: 9px 11px; border: 1px solid #c8d3de; border-radius: 8px; background: #fff; min-width: 0; color: var(--ink); }
 input:focus, select:focus { outline: 3px solid var(--accent-soft); border-color: var(--accent); }
 .field { display: flex; flex-direction: column; }
-.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 14px; }
 button, .btn { font: inherit; font-weight: 700; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent);
   color: #fff; cursor: pointer; display: inline-block; }
 .btn.ghost, button.ghost { background: #fff; color: var(--accent); }
@@ -162,13 +172,20 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--re
 .milestones { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 8px; }
 .milestones li { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
 .milestones li b { min-width: 170px; }
-.milestones .why { color: var(--muted); font-size: 12.5px; flex: 1; min-width: 200px; }
+.milestones .why { color: var(--muted); font-size: 12.5px; flex: 1; min-width: min(200px, 100%); }
+@media (max-width: 700px) {
+  .milestones li b { min-width: 0; flex-basis: 100%; }
+  .milestones li form, .milestones li form button { width: 100%; }
+  form.inline { display: flex; }
+  form.inline input[type="date"] { flex: 1 1 140px; }
+  form.inline label { flex-basis: 100%; }
+}
 .confirm { border: 1px solid #e7b3ae; background: var(--red-soft); border-radius: 8px; padding: 14px 16px; margin-top: 8px; }
 .confirm h3 { margin: 0 0 8px; font-size: 15px; color: var(--red); }
 .confirm ul { margin: 0 0 12px; padding-left: 18px; }
 
 /* ---------- receipt form ---------- */
-.balance { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px 14px; background: var(--grey-soft);
+.balance { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr)); gap: 8px 14px; background: var(--grey-soft);
   border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; }
 .balance div span { display: block; font-size: 12px; color: var(--muted); }
 .balance div b { font-variant-numeric: tabular-nums; }
@@ -183,6 +200,7 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--re
 .combo li[aria-selected="true"] { background: var(--accent-soft); }
 .combo li small { color: var(--muted); display: block; }
 .combo .empty { color: var(--muted); cursor: default; }
+.combo .more { border-top: 1px solid var(--line); border-radius: 0; font-size: 12.5px; }
 .summary { margin-top: 14px; }
 
 .flash { padding: 11px 15px; border-radius: 8px; margin-bottom: 16px; font-weight: 600; }
@@ -190,7 +208,7 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--re
 .flash.error { background: var(--red-soft); color: var(--red); }
 .note { color: var(--muted); font-size: 12.5px; }
 .steps { display: flex; gap: 0; margin: 8px 0 4px; list-style: none; padding: 0; }
-.steps li { flex: 1; text-align: center; font-size: 12px; padding: 7px 4px; border-top: 4px solid var(--line); color: var(--muted); }
+.steps li { flex: 1; min-width: 0; text-align: center; font-size: 12px; padding: 7px 4px; border-top: 4px solid var(--line); color: var(--muted); overflow-wrap: anywhere; }
 .steps li.done { border-color: var(--accent); color: var(--accent); font-weight: 700; }
 .steps li.now { border-color: var(--orange); color: var(--orange); font-weight: 700; }
 

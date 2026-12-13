@@ -24,7 +24,10 @@ export default async function Customers({ searchParams }) {
            (SELECT count(*) FROM fact_quote q WHERE q.customer_id = c.customer_id) AS quotes
     FROM dim_customer c JOIN dim_branch b USING (branch_id)
     ${where}
-    ORDER BY (c.source <> 'simulator') DESC, c.created_at DESC, c.customer_id DESC
+    ORDER BY ${q ? `CASE WHEN lower(c.customer_name) = lower($1) OR upper(c.customer_id) = upper($1) THEN 0
+                         WHEN c.customer_name ILIKE $1 || '%' THEN 1
+                         WHEN c.customer_id ILIKE $1 || '%' THEN 2 ELSE 3 END, c.customer_name, c.customer_id`
+                : `(c.source <> 'simulator') DESC, c.created_at DESC, c.customer_id DESC`}
     LIMIT ${PAGE_SIZE} OFFSET $2`, [q, offset]);
 
   return (

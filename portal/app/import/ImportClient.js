@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { previewImport, commitImport } from "./actions";
+import { TableWrap } from "@/components/Table";
 
 export default function ImportClient({ options }) {
   const [entity, setEntity] = useState(options[0]?.key || "");
@@ -17,27 +18,27 @@ export default function ImportClient({ options }) {
     <>
       <div className="card">
         <div className="form-grid" style={{ alignItems: "end" }}>
-          <div className="field"><label>1. What are you importing?</label>
-            <select value={entity} onChange={(e) => setEntity(e.target.value)}>
+          <div className="field"><label htmlFor="f-entity">1. What are you importing?</label>
+            <select id="f-entity" value={entity} onChange={(e) => setEntity(e.target.value)} aria-describedby="entity-help">
               {options.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
             </select></div>
-          <div className="field"><label>2. Get the template</label>
-            <a className="btn ghost" href={`/api/template/${entity}`}>Download Excel template</a></div>
+          <div className="field"><span className="label" id="template-label">2. Get the template</span>
+            <a className="btn ghost" href={`/api/template/${entity}`} aria-describedby="template-label">Download Excel template for {opt?.label}</a></div>
         </div>
-        <p className="note">{opt?.help} Columns: <code>{opt?.columns.join(", ")}</code>. Up to 500 rows per file, .xlsx or .csv.</p>
+        <p className="note" id="entity-help">{opt?.help} Columns: <code>{opt?.columns.join(", ")}</code>. Up to 500 rows per file, .xlsx or .csv.</p>
 
         <form action={previewAction} className="row">
           <input type="hidden" name="entity" value={entity} />
-          <div className="field"><label>3. Upload the filled file</label>
-            <input type="file" name="file" accept=".xlsx,.csv" required /></div>
+          <div className="field"><label htmlFor="f-file">3. Upload the filled file (.xlsx or .csv)</label>
+            <input id="f-file" type="file" name="file" accept=".xlsx,.csv" required /></div>
           <button type="submit" disabled={previewing} style={{ alignSelf: "flex-end" }}>{previewing ? "Checking…" : "Check file"}</button>
         </form>
-        {preview?.error && preview.entity === entity && <div className="flash error" style={{ marginTop: 12 }}>{preview.error}</div>}
+        {preview?.error && preview.entity === entity && <div className="flash error" role="alert" style={{ marginTop: 12 }}>{preview.error}</div>}
       </div>
 
-      {showResult && result.error && <div className="flash error" style={{ marginTop: 16 }}>{result.error}</div>}
+      {showResult && result.error && <div className="flash error" role="alert" style={{ marginTop: 16 }}>{result.error}</div>}
       {showResult && result.done && (
-        <div className="flash ok" style={{ marginTop: 16 }}>
+        <div className="flash ok" role="status" style={{ marginTop: 16 }}>
           Imported {result.created.length} row(s){result.skipped ? `, skipped ${result.skipped} with errors` : ""}.
           {" "}Created: {result.created.slice(0, 20).map((c) => c.id).join(", ")}{result.created.length > 20 ? "…" : ""}
         </div>
@@ -58,6 +59,7 @@ export default function ImportClient({ options }) {
               </button>
             </form>
           </div>
+          <TableWrap label={`Preview of ${preview.fileName}`}>
           <table>
             <thead><tr><th>Row</th>{opt.columns.map((c) => <th key={c}>{c}</th>)}<th>Check</th></tr></thead>
             <tbody>
@@ -70,6 +72,7 @@ export default function ImportClient({ options }) {
               ))}
             </tbody>
           </table>
+          </TableWrap>
         </>
       )}
     </>

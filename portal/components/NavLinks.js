@@ -49,7 +49,7 @@ export default function NavLinks({ user }) {
         aria-controls="site-menu"
         onClick={() => setOpen((v) => !v)}
       >
-        <span aria-hidden="true">{open ? "✕" : "☰"}</span> {current}
+        <span aria-hidden="true">{open ? "✕" : "☰"}</span> <span className="current">{current}</span>
         <span className="sr-only">: {open ? "close" : "open"} menu</span>
       </button>
       <div id="site-menu" className={`menu${open ? " open" : ""}`}>
