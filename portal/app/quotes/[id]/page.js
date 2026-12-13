@@ -5,6 +5,7 @@ import { one } from "@/lib/db";
 import { can, getUser } from "@/lib/auth";
 import { winQuote, loseQuote } from "@/app/actions";
 import { inr, inrExact, d, dt, STATUS_TONE } from "@/lib/format";
+import { fieldProps } from "@/lib/fields";
 
 export const dynamic = "force-dynamic";
 
@@ -50,7 +51,8 @@ export default async function QuoteDetail({ params, searchParams }) {
               </form>
               <form action={loseQuote} className="inline">
                 <input type="hidden" name="quote_id" value={q.quote_id} />
-                <select name="lost_reason" required defaultValue="">
+                <label htmlFor="f-lost_reason" style={{ margin: 0 }}>Reason lost</label>
+                <select {...fieldProps(sp, "lost_reason")} required defaultValue="">
                   <option value="" disabled>Lost because…</option>
                   {["Price", "Competitor brand", "Delivery timeline", "Project on hold", "Specification mismatch"].map((r) => <option key={r}>{r}</option>)}
                 </select>

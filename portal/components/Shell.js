@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { requireUser, can } from "@/lib/auth";
-import { logout } from "@/app/actions";
 import NavLinks from "@/components/NavLinks";
 
 export function Brand({ subtitle = "ORDER-TO-CASH PORTAL" }) {
@@ -31,20 +30,17 @@ export default async function Shell({ children }) {
       <header className="topbar">
         <div className="topbar-inner">
           <Brand />
-          <NavLinks />
-          <div className="userbox">
-            <div className="avatar">{initials}</div>
-            <div><b>{user.name}</b>{user.role}</div>
-            <form action={logout}><button type="submit">Log out</button></form>
-          </div>
+          <NavLinks user={{ name: user.name, role: user.role, initials }} />
         </div>
       </header>
       <div className="subbar">
         <div className="subbar-inner">
           {can(user, "quotes") && <Link className="btn" href="/quotes/new">+ New quote</Link>}
-          <a className="btn ghost" href={process.env.NEXT_PUBLIC_DASHBOARD_URL || "#"} target="_blank" rel="noreferrer">Live dashboard ↗</a>
+          <a className="btn ghost" href={process.env.NEXT_PUBLIC_DASHBOARD_URL || "#"} target="_blank" rel="noreferrer">
+            Open Looker Studio report <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span>
+          </a>
           <span className="spacer" />
-          <span>Logged in as {user.email} · live Postgres · all data is synthetic</span>
+          <span className="hide-sm">Logged in as {user.email} · live Postgres · all data is synthetic</span>
         </div>
       </div>
       <main>{children}</main>
@@ -74,8 +70,8 @@ export function PageHead({ title, sub, children }) {
 }
 
 export function Flash({ searchParams }) {
-  if (searchParams?.error) return <div className="flash error">{searchParams.error}</div>;
-  if (searchParams?.ok) return <div className="flash ok">{searchParams.ok}</div>;
+  if (searchParams?.error) return <div className="flash error" id="form-error" role="alert">{searchParams.error}</div>;
+  if (searchParams?.ok) return <div className="flash ok" role="status">{searchParams.ok}</div>;
   return null;
 }
 
